@@ -73,7 +73,10 @@ final class Library_Block {
 						<?php endif; ?>
 						<button type="submit"><?php esc_html_e('Search', 'jot-library'); ?></button>
 					</form>
-					<p class="jot-library__count" role="status"><?php echo $count; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?></p>
+					<div class="jot-library__summary">
+						<p class="jot-library__count" role="status"><?php echo $count; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?></p>
+						<?php echo self::feed_link($topics, $topic); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Method escapes dynamic values. ?>
+					</div>
 					<?php if (array() !== $topics) : ?>
 						<nav class="jot-library__topic-nav" aria-label="<?php esc_attr_e('Topics', 'jot-library'); ?>">
 							<?php $topics_id = wp_unique_id('jot-library-topics-'); ?>
@@ -93,7 +96,10 @@ final class Library_Block {
 					<?php endif; ?>
 				</div>
 			<?php else : ?>
-				<p class="jot-library__count" role="status"><?php echo $count; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?></p>
+				<div class="jot-library__summary">
+					<p class="jot-library__count" role="status"><?php echo $count; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?></p>
+					<?php echo self::feed_link(is_array($topics) ? $topics : array(), $topic); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Method escapes dynamic values. ?>
+				</div>
 			<?php endif; ?>
 
 			<?php if ($query->have_posts()) : ?>
@@ -124,6 +130,27 @@ final class Library_Block {
 			}
 		}
 		return -1;
+	}
+
+	/**
+	 * RSS link for the whole library, or for the selected topic.
+	 *
+	 * @param array<int|string,mixed> $topics
+	 */
+	private static function feed_link(array $topics, string $topic): string {
+		$name = '';
+		foreach ($topics as $term) {
+			if ($term instanceof WP_Term && $term->slug === $topic) {
+				$name = $term->name;
+			}
+		}
+		$label = '' !== $name
+			/* translators: %s: topic name. */
+			? sprintf(__('RSS feed for %s', 'jot-library'), $name)
+			: __('RSS feed of the library', 'jot-library');
+		return '<a class="jot-library__feed" href="' . esc_url(Feed::url('' !== $name ? $topic : '')) . '" aria-label="' . esc_attr($label) . '">'
+			. '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3.5" cy="12.5" r="1.5" fill="currentColor"/><path d="M2 7.5a6.5 6.5 0 0 1 6.5 6.5M2 2.5A11.5 11.5 0 0 1 13.5 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+			. esc_html__('RSS', 'jot-library') . '</a>';
 	}
 
 	/** @param array{action_url:string,search:string,topic:string} $context */

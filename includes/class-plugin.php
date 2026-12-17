@@ -10,6 +10,10 @@ final class Plugin {
 		add_action('init', array(Redirects::class, 'register'), 6);
 		add_action('init', array(Library_Block::class, 'register'), 10);
 		add_action('init', array(Saved_Links_Block::class, 'register'), 10);
+		add_action('init', array(Feed::class, 'register'), 10);
+		add_action('init', array(Feed::class, 'maybe_flush_rewrites'), 99);
+		add_action('pre_get_posts', array(Feed::class, 'filter_query'));
+		add_action('wp_head', array(Feed::class, 'discovery_link'));
 		Metadata_Enricher::register();
 		Shortcut_Controller::register();
 		add_filter('query_vars', array(Redirects::class, 'query_vars'));
@@ -38,12 +42,15 @@ final class Plugin {
 	public static function activate(): void {
 		Post_Type::register();
 		Redirects::register();
+		Feed::register();
 		self::grant_capabilities();
 		flush_rewrite_rules();
+		update_option('jot_library_feed_rewrite', JOT_LIBRARY_VERSION, false);
 	}
 
 	public static function deactivate(): void {
 		Metadata_Enricher::clear_schedule();
+		Feed::forget_rewrites();
 		flush_rewrite_rules();
 	}
 
