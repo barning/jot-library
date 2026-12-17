@@ -12,7 +12,7 @@ Build the installable archive from the repository root:
 bin/build-wordpress-plugin.sh
 ```
 
-Upload `dist/jot-library-0.6.1.zip` through **Plugins → Add New → Upload Plugin**. For development, this repository can also be mounted or copied to `wp-content/plugins/jot-library`. Activate **Jot Library**, then save the site's permalink settings once if the host has unusual rewrite configuration. Activation registers and flushes the `/j/{CODE}` rewrite; it does not flush on ordinary requests.
+Upload `dist/jot-library-0.7.0.zip` through **Plugins → Add New → Upload Plugin**. For development, this repository can also be mounted or copied to `wp-content/plugins/jot-library`. Activate **Jot Library**, then save the site's permalink settings once if the host has unusual rewrite configuration. Activation registers and flushes the `/j/{CODE}` rewrite; it does not flush on ordinary requests.
 
 Activation grants the custom entry capabilities to the Administrator and Editor roles. Deactivation preserves every entry, topic, option, and capability. Uninstall also keeps the library by default. To opt into permanent cleanup, enable **Jot Library → Settings → Permanently delete…** before uninstalling. Cleanup also removes the preview images the plugin downloaded; media an editor added by hand is kept. Permanently deleting a single entry likewise removes only its downloaded preview image.
 
@@ -28,6 +28,14 @@ The block is dynamic: WordPress queries only published `jot_entry` posts. Search
 The library is a pinboard. Each entry is a slightly tilted print of its preview image, with the title, source, curator note (or the publisher's description when there is no note) and a meta row below. The meta row holds the saved date and topic links. The entry's code is stamped on the print's corner, and pressing the stamp copies the complete short URL. Hovering or focusing an entry straightens the print and restores full colour. Entries without a preview image show their code glyph on an index card. The block defaults to wide alignment. Narrow containers switch to a single column with a smaller print beside the title.
 
 Search is a single field, and topics appear as linked chips, most-used first. The six most-used topics show by default, and the rest fold behind a "+N more" chip; the active topic always stays visible. Without JavaScript every chip is shown. The pinboard lazy-loads the next batch as the reader nears its end, without moving keyboard focus, and announces the new entries to screen readers. These requests render only the new batch. After three automatic batches it waits for a click, so the page footer stays reachable. A **Load more** link stays below the pinboard as a fallback and shows progress while loading. Without JavaScript it opens a page showing every entry up to that batch, so the URL can be reloaded or shared. The block setting "Entries per load" controls the batch size, and at most 240 entries are rendered in one request. Colours and typography come from the active theme: the frame, stamp and active chip use its base and contrast colours, and the tape and note rule use its first accent colour.
+
+## Subscribe with RSS
+
+The library has its own RSS 2.0 feed at `/feed/library/` (or `/?feed=jot-library` on sites without pretty permalinks). It lists published entries only, newest first, and uses the **Settings → Reading → Syndication feeds show the most recent** count. The site's main feed is unchanged.
+
+Each item links straight to the saved page, like a link blog. The item contains the curator note, the publisher's description, the source domain, the short link and the preview image; topics become RSS categories. Add `?jot_topic={slug}` for a single topic, for example `/feed/library/?jot_topic=typography`.
+
+Pages with the Jot Library block and individual entry pages announce the feed in their `<head>`, so feed readers find it from the page address. The block also shows an RSS link next to the entry count; while a topic is selected, it points to that topic's feed. Existing sites pick up the `/feed/library/` address automatically once after updating.
 
 ## Add a saved-links digest to a post
 

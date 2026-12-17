@@ -3,7 +3,7 @@ Contributors: barning
 Tags: bookmarks, library, links, block
 Requires at least: 7.0
 Requires PHP: 8.0
-Stable tag: 0.6.1
+Stable tag: 0.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,6 +37,11 @@ No. Deactivation preserves all data. Uninstall also preserves data unless an adm
 Yes. Send an authenticated JSON POST to `/wp-json/jot-library/v1/entries` using a dedicated WordPress Application Password. The endpoint requires permission to create Jot entries, always saves drafts, and queues missing metadata and topic suggestions by default. See README.md for REST API details.
 
 == Changelog ==
+
+= 0.7.0 =
+
+* Add a dedicated RSS feed of published library entries at /feed/library/, with per-topic feeds via ?jot_topic=slug. Items link to the saved page and include the curator note, short link, topics and preview image.
+* Announce the feed in the page head on library pages and entries, and show an RSS link next to the entry count.
 
 = 0.6.1 =
 
