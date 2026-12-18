@@ -157,7 +157,9 @@ $tests['Shortcut API authenticates, creates drafts, queues enrichment, and reuse
 	$post = get_post((int) $data['id']);
 	jot_check($post instanceof WP_Post, 'Shortcut entry stored');
 	jot_same('draft', $post->post_status, 'stored Shortcut entry remains nonpublic');
-	jot_same('<p>Saved from the Share Sheet.</p>ignored()', $post->post_content, 'Shortcut notes are sanitized');
+	// Newer WordPress releases drop the contents of disallowed script elements; 7.0 keeps them as text.
+	jot_same(wp_kses_post('<p>Saved from the Share Sheet.</p><script>ignored()</script>'), $post->post_content, 'Shortcut notes are sanitized with post KSES');
+	jot_check(str_starts_with($post->post_content, '<p>Saved from the Share Sheet.</p>') && ! str_contains($post->post_content, '<script'), 'Shortcut notes keep allowed markup and drop scripts');
 	$topics = wp_get_object_terms($post->ID, Post_Type::TAXONOMY, array('fields' => 'names'));
 	sort($topics);
 	jot_same(array('Independent web', 'iOS'), $topics, 'Shortcut topics stored');
