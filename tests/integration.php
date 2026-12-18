@@ -245,17 +245,17 @@ $tests['dynamic block exposes published content with clear destinations'] = stat
 	$html = do_blocks('<!-- wp:jot/library {"postsPerPage":12,"showSearch":true} /-->');
 	$title_position = strpos($html, 'A useful article');
 	$notes_position = strpos($html, 'Edited notes');
-	$reference_position = strpos($html, 'jot-library__reference');
+	$meta_position = strpos($html, 'jot-library__meta');
 	jot_check(false !== $title_position, 'published title rendered');
 	jot_check(false !== $notes_position, 'published notes rendered');
-	jot_check(false !== $reference_position, 'reference footer rendered');
-	jot_check($title_position < $notes_position && $notes_position < $reference_position, 'entry uses title-first reading order');
-	jot_check(str_contains($html, '>Copy short link <span class="jot-library__code-value">' . esc_html($code) . '</span>'), 'short-link copy action names the code');
-	jot_check(str_contains($html, 'class="jot-library__code" type="button"'), 'visible code renders as a button');
+	jot_check(false !== $meta_position, 'meta row rendered');
+	jot_check($title_position < $notes_position && $notes_position < $meta_position, 'entry uses title-first reading order');
+	jot_check(str_contains($html, '>Copy short link </span><span class="jot-library__code-value">' . esc_html($code) . '</span>'), 'short-link copy action names the code');
+	jot_check(str_contains($html, 'class="jot-library__stamp" type="button"'), 'visible code renders as a button');
 	jot_check(str_contains($html, 'data-jot-copy-url="' . esc_url(home_url('/j/' . rawurlencode($code))) . '"'), 'copy button carries the complete short URL');
 	jot_check(str_contains($html, 'role="status" aria-live="polite"'), 'copy feedback uses a polite live region');
-	jot_check(! str_contains($html, 'class="jot-library__code" href='), 'visible code is not a link');
-	jot_check(! str_contains($html, 'jot-library-glyph'), 'public entries omit decorative illustrations');
+	jot_check(! str_contains($html, 'class="jot-library__stamp" href='), 'visible code is not a link');
+	jot_check(str_contains($html, '<span class="jot-library__print jot-library__print--card" aria-hidden="true"><svg class="jot-library-glyph"'), 'entries without an image show a decorative glyph card');
 	jot_check(str_contains($html, 'href="https://93.184.216.34/article?utm=kept#part"'), 'title links to the original resource');
 	jot_check(! str_contains($html, 'Draft link'), 'draft omitted');
 

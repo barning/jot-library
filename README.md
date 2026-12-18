@@ -134,7 +134,7 @@ The integration suite covers registration, capabilities, generation and deduplic
 
 **Try it in the browser.** [Open the Jot Library demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/barning/jot-library/main/playground/blueprint.json). It installs the plugin from the `main` branch, adds sample entries and topics, a `/library` page with the Jot Library block, a post with the Saved Links by Date block, and logs you in as `admin`. Nothing is saved once the tab closes. To try another branch, copy `playground/blueprint.json`, change `ref`, and pass its raw URL as `blueprint-url`.
 
-**Run your working copy locally.** With Node.js 22 (what CI uses), start a site from the repository root that mounts this checkout as the plugin, so edits show up on reload:
+**Run your working copy locally.** With Node.js 24.18 or newer (what the Playground CLI requires), start a site from the repository root that mounts this checkout as the plugin, so edits show up on reload:
 
 ```sh
 npx @wp-playground/cli@latest server --auto-mount --login
