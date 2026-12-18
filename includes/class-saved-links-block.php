@@ -82,6 +82,7 @@ final class Saved_Links_Block {
 				if ('' !== $source) {
 					$html .= '<span aria-hidden="true"> · </span>';
 				}
+				/* translators: %s: date the link was saved. */
 				$html .= '<time datetime="' . esc_attr(gmdate('Y-m-d', $timestamp)) . '">' . esc_html(sprintf(__('Saved %s', 'jot-library'), $date)) . '</time>';
 			}
 			$html .= '</p>';

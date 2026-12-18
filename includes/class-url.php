@@ -15,17 +15,17 @@ final class URL {
 		$host = trim(strtolower((string) $parts['host']), '[]');
 
 		if (self::is_local_hostname($host)) {
-			throw new InvalidArgumentException(__('Enter a public HTTP or HTTPS URL.', 'jot-library'));
+			throw new InvalidArgumentException(__('Enter a public HTTP or HTTPS URL.', 'jot-library')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain-text message; it is escaped where it is printed.
 		}
 
 		$addresses = self::resolve($host);
 		if (array() === $addresses) {
-			throw new InvalidArgumentException(__('The URL host could not be resolved. Check the address and try again.', 'jot-library'));
+			throw new InvalidArgumentException(__('The URL host could not be resolved. Check the address and try again.', 'jot-library')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain-text message; it is escaped where it is printed.
 		}
 
 		foreach ($addresses as $address) {
 			if (! self::is_public_ip($address)) {
-				throw new InvalidArgumentException(__('Enter a URL that does not point to a private or reserved network.', 'jot-library'));
+				throw new InvalidArgumentException(__('Enter a URL that does not point to a private or reserved network.', 'jot-library')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain-text message; it is escaped where it is printed.
 			}
 		}
 
@@ -40,9 +40,9 @@ final class URL {
 
 	public static function normalize(string $url): string {
 		$url = self::validate_stored($url);
-		$parts = parse_url($url);
+		$parts = wp_parse_url($url);
 		if (! is_array($parts)) {
-			throw new InvalidArgumentException(__('Enter a valid URL.', 'jot-library'));
+			throw new InvalidArgumentException(__('Enter a valid URL.', 'jot-library')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain-text message; it is escaped where it is printed.
 		}
 
 		$scheme = strtolower((string) $parts['scheme']);
@@ -75,18 +75,18 @@ final class URL {
 	/** @return array<string, mixed> */
 	private static function validated_parts(string $url): array {
 		if ('' === $url || strlen($url) > self::MAX_LENGTH || 1 === preg_match('/[\x00-\x20\x7f]/', $url)) {
-			throw new InvalidArgumentException(__('Enter a valid URL without spaces.', 'jot-library'));
+			throw new InvalidArgumentException(__('Enter a valid URL without spaces.', 'jot-library')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain-text message; it is escaped where it is printed.
 		}
 
-		$parts = parse_url($url);
+		$parts = wp_parse_url($url);
 		if (! is_array($parts) || false === filter_var($url, FILTER_VALIDATE_URL)) {
-			throw new InvalidArgumentException(__('Enter a valid URL.', 'jot-library'));
+			throw new InvalidArgumentException(__('Enter a valid URL.', 'jot-library')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain-text message; it is escaped where it is printed.
 		}
 
 		$scheme = strtolower((string) ($parts['scheme'] ?? ''));
 		$host = (string) ($parts['host'] ?? '');
 		if (! in_array($scheme, array('http', 'https'), true) || '' === $host || isset($parts['user']) || isset($parts['pass'])) {
-			throw new InvalidArgumentException(__('Enter a public HTTP or HTTPS URL without credentials.', 'jot-library'));
+			throw new InvalidArgumentException(__('Enter a public HTTP or HTTPS URL without credentials.', 'jot-library')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain-text message; it is escaped where it is printed.
 		}
 
 		return $parts;

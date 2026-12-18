@@ -86,6 +86,7 @@ final class Admin {
 			$message = $created ? __('Entry saved.', 'jot-library') : __('This URL was already in the library.', 'jot-library');
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html($message) . ' ';
 			if ($suggested > 0) {
+				/* translators: %d: number of suggested topics. */
 				echo esc_html(sprintf(_n('%d topic was suggested.', '%d topics were suggested.', $suggested, 'jot-library'), $suggested)) . ' ';
 			}
 			echo '<strong class="jot-library-admin__code">' . esc_html($code) . '</strong> · ';
@@ -262,6 +263,7 @@ final class Admin {
 			$result = array(
 				'error' => $report['conflicts'] > 0 || $report['invalid'] > 0,
 				'summary' => sprintf(
+					/* translators: 1: entries created or ready, 2: entries that already exist, 3: conflicting rows, 4: invalid rows. */
 					$dry_run ? __('Check complete — ready: %1$d; existing: %2$d; conflicts: %3$d; invalid: %4$d.', 'jot-library') : __('Import complete — created: %1$d; existing: %2$d; conflicts: %3$d; invalid: %4$d.', 'jot-library'),
 					$report['created'],
 					$report['skipped'],
@@ -292,9 +294,9 @@ final class Admin {
 		if (false === $stream) {
 			wp_die(esc_html__('The CSV export could not be opened.', 'jot-library'));
 		}
-		fwrite($stream, "\xEF\xBB\xBF");
+		fwrite($stream, "\xEF\xBB\xBF"); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Writes the UTF-8 BOM to php://output, not to a file.
 		(new Csv_Transfer())->export_to_stream($stream);
-		fclose($stream);
+		fclose($stream); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes php://output.
 		exit;
 	}
 
@@ -306,7 +308,7 @@ final class Admin {
 		wp_nonce_field('jot_library_entry_meta', 'jot_library_entry_nonce');
 		$url = (string) get_post_meta($post->ID, Entry_Service::META_URL, true);
 		$code = (string) get_post_meta($post->ID, Entry_Service::META_CODE, true);
-		echo '<div class="jot-library-admin__identity">' . Glyph::svg($code) . '<div><p class="jot-library-admin__code">' . esc_html($code) . '</p>';
+		echo '<div class="jot-library-admin__identity">' . Glyph::svg($code) . '<div><p class="jot-library-admin__code">' . esc_html($code) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Glyph::svg() builds fixed SVG markup from the normalized code.
 		echo '<p><a href="' . esc_url(home_url('/j/' . rawurlencode($code))) . '">' . esc_html(home_url('/j/' . $code)) . '</a></p></div></div>';
 		echo '<p><strong>' . esc_html__('Original URL', 'jot-library') . '</strong><br><a href="' . esc_url($url) . '" rel="noopener noreferrer">' . esc_html($url) . '</a></p>';
 		$image_url = (string) get_post_meta($post->ID, Preview_Image::META_URL, true);

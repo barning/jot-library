@@ -33,13 +33,13 @@ final class Preview_Image {
 			return '';
 		}
 		if (str_starts_with($image, '//')) {
-			$scheme = (string) parse_url($page_url, PHP_URL_SCHEME);
+			$scheme = (string) wp_parse_url($page_url, PHP_URL_SCHEME);
 			return ('' !== $scheme ? $scheme : 'https') . ':' . $image;
 		}
 		if (preg_match('#^https?://#i', $image)) {
 			return $image;
 		}
-		$parts = parse_url($page_url);
+		$parts = wp_parse_url($page_url);
 		if (! is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
 			return '';
 		}

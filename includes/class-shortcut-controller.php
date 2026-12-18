@@ -146,7 +146,9 @@ final class Shortcut_Controller extends WP_REST_Controller {
 				'edit_url' => is_string($edit_url) ? $edit_url : '',
 				'enrichment_queued' => $queued,
 				'message' => $result['created']
+					/* translators: %s: Jot code of the saved entry. */
 					? sprintf(__('Saved as %s.', 'jot-library'), $code)
+					/* translators: %s: Jot code of the existing entry. */
 					: sprintf(__('Already saved as %s.', 'jot-library'), $code),
 			),
 			$result['created'] ? 201 : 200

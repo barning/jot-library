@@ -214,7 +214,7 @@ final class Entry_Service {
 				'post_status' => $statuses ?? array('publish', 'draft', 'private', 'pending', 'future', 'trash'),
 				'posts_per_page' => 1,
 				'no_found_rows' => true,
-				'suppress_filters' => true,
+				'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- Code and URL lookups must not be changed by other plugins' query filters.
 				'meta_key' => $key,
 				'meta_value' => $value,
 			)

@@ -54,25 +54,25 @@ final class Csv_Transfer {
 	 */
 	public function import_file(string $path, bool $dry_run = true, string $visibility = 'draft'): array {
 		if (! in_array($visibility, array('draft', 'private', 'preserve'), true)) {
-			throw new RuntimeException(__('Choose draft, private, or preserve as the import visibility.', 'jot-library'));
+			throw new RuntimeException(__('Choose draft, private, or preserve as the import visibility.', 'jot-library')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain-text message; it is escaped where it is printed.
 		}
-		$handle = fopen($path, 'rb');
+		$handle = fopen($path, 'rb'); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Streams the uploaded temporary file row by row; WP_Filesystem has no streaming read.
 		if (false === $handle) {
-			throw new RuntimeException(__('The CSV file could not be opened.', 'jot-library'));
+			throw new RuntimeException(__('The CSV file could not be opened.', 'jot-library')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain-text message; it is escaped where it is printed.
 		}
 
 		try {
 			$header = fgetcsv($handle, 0, ',', '"', '\\');
 			if (! is_array($header)) {
-				throw new RuntimeException(__('The CSV file is empty.', 'jot-library'));
+				throw new RuntimeException(__('The CSV file is empty.', 'jot-library')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain-text message; it is escaped where it is printed.
 			}
 			$header[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) ($header[0] ?? '')) ?? '';
 			$header = array_map(static fn ($value): string => sanitize_key(trim((string) $value)), $header);
 			if (count($header) !== count(array_unique($header))) {
-				throw new RuntimeException(__('The CSV header contains duplicate columns.', 'jot-library'));
+				throw new RuntimeException(__('The CSV header contains duplicate columns.', 'jot-library')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain-text message; it is escaped where it is printed.
 			}
 			if (! in_array('url', $header, true)) {
-				throw new RuntimeException(__('The CSV file is missing the required “url” column.', 'jot-library'));
+				throw new RuntimeException(__('The CSV file is missing the required “url” column.', 'jot-library')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain-text message; it is escaped where it is printed.
 			}
 
 			$result = array('created' => 0, 'skipped' => 0, 'conflicts' => 0, 'invalid' => 0, 'messages' => array());
@@ -81,7 +81,8 @@ final class Csv_Transfer {
 			while (false !== ($values = fgetcsv($handle, 0, ',', '"', '\\'))) {
 				++$row_number;
 				if ($row_number > self::MAX_ROWS + 1) {
-					throw new RuntimeException(sprintf(__('CSV imports are limited to %d entries at a time.', 'jot-library'), self::MAX_ROWS));
+					/* translators: %d: maximum number of rows per import. */
+					throw new RuntimeException(sprintf(__('CSV imports are limited to %d entries at a time.', 'jot-library'), self::MAX_ROWS)); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain-text message; it is escaped where it is printed.
 				}
 				if (array() === array_filter($values, static fn ($value): bool => '' !== trim((string) $value))) {
 					continue;
@@ -96,6 +97,7 @@ final class Csv_Transfer {
 				$date = '' === $saved_at ? null : DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $saved_at, new DateTimeZone('UTC'));
 				if (('' !== $code && ! Code::is_valid($code)) || ('' !== $saved_at && (false === $date || $date->format('Y-m-d H:i:s') !== $saved_at))) {
 					++$result['invalid'];
+					/* translators: %d: CSV row number. */
 					$this->message($result['messages'], sprintf(__('Row %d: use a valid Jot code and a UTC saved_at value formatted as YYYY-MM-DD HH:MM:SS.', 'jot-library'), $row_number));
 					continue;
 				}
@@ -104,12 +106,14 @@ final class Csv_Transfer {
 				$reference = '' === $code ? __('new code', 'jot-library') : $code;
 				if ('skip' === $inspection['action']) {
 					++$result['skipped'];
-					$this->message($result['messages'], sprintf(__('Row %d (%s): already exists.', 'jot-library'), $row_number, $reference));
+					/* translators: 1: CSV row number, 2: Jot code or URL of the row. */
+					$this->message($result['messages'], sprintf(__('Row %1$d (%2$s): already exists.', 'jot-library'), $row_number, $reference));
 					continue;
 				}
 				if ('create' !== $inspection['action']) {
 					$key = 'invalid' === $inspection['action'] ? 'invalid' : 'conflicts';
 					++$result[$key];
+					/* translators: 1: CSV row number, 2: Jot code or URL of the row, 3: reason. */
 					$this->message($result['messages'], sprintf(__('Row %1$d (%2$s): %3$s', 'jot-library'), $row_number, $reference, $inspection['message']));
 					continue;
 				}
@@ -135,12 +139,14 @@ final class Csv_Transfer {
 						: $service->import($code, $url, '' !== $saved_at ? $saved_at : gmdate('Y-m-d H:i:s'), $status, $data);
 					if (is_wp_error($created)) {
 						++$result['conflicts'];
+						/* translators: 1: CSV row number, 2: Jot code or URL of the row, 3: reason. */
 						$this->message($result['messages'], sprintf(__('Row %1$d (%2$s): %3$s', 'jot-library'), $row_number, $reference, $created->get_error_message()));
 						continue;
 					}
 					if (! $created['created']) {
 						++$result['skipped'];
-						$this->message($result['messages'], sprintf(__('Row %d (%s): already exists.', 'jot-library'), $row_number, (string) $created['code']));
+						/* translators: 1: CSV row number, 2: Jot code or URL of the row. */
+						$this->message($result['messages'], sprintf(__('Row %1$d (%2$s): already exists.', 'jot-library'), $row_number, (string) $created['code']));
 						continue;
 					}
 					$reference = (string) $created['code'];
@@ -148,16 +154,19 @@ final class Csv_Transfer {
 				}
 				++$result['created'];
 				if ($dry_run) {
-					$message = sprintf(__('Row %d (%s): ready to import.', 'jot-library'), $row_number, $reference);
+					/* translators: 1: CSV row number, 2: Jot code or URL of the row. */
+					$message = sprintf(__('Row %1$d (%2$s): ready to import.', 'jot-library'), $row_number, $reference);
 				} elseif ($enrichment_queued) {
-					$message = sprintf(__('Row %d (%s): imported and queued for metadata enrichment.', 'jot-library'), $row_number, $reference);
+					/* translators: 1: CSV row number, 2: Jot code or URL of the row. */
+					$message = sprintf(__('Row %1$d (%2$s): imported and queued for metadata enrichment.', 'jot-library'), $row_number, $reference);
 				} else {
-					$message = sprintf(__('Row %d (%s): imported, but metadata enrichment could not be queued.', 'jot-library'), $row_number, $reference);
+					/* translators: 1: CSV row number, 2: Jot code or URL of the row. */
+					$message = sprintf(__('Row %1$d (%2$s): imported, but metadata enrichment could not be queued.', 'jot-library'), $row_number, $reference);
 				}
 				$this->message($result['messages'], $message);
 			}
 		} finally {
-			fclose($handle);
+			fclose($handle); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes the stream opened above.
 		}
 
 		return $result;
