@@ -4,9 +4,19 @@ on:
   push:
     tags:
       - "v*"
+  # Re-run for an existing tag, e.g. when a release was created by hand and lacks the zip.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and attach, e.g. v0.8.0"
+        required: true
+        type: string
 
 permissions:
   contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   release:
@@ -14,6 +24,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -25,7 +37,7 @@ jobs:
         shell: bash
         run: |
           version=$(sed -n 's/^ \* Version:[[:space:]]*//p' jot-library.php | head -n 1)
-          test "v${version}" = "${GITHUB_REF_NAME}"
+          test "v${version}" = "${TAG}"
 
       - name: Run dependency-free tests
         run: |
@@ -35,7 +47,16 @@ jobs:
       - name: Build plugin archive
         run: bin/build-wordpress-plugin.sh
 
+      # Works whether the release already exists (created by hand in GitHub) or not:
+      # an existing release gets the zip attached, otherwise the release is created.
       - name: Publish GitHub release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" "dist/jot-library-${GITHUB_REF_NAME#v}.zip" --verify-tag --generate-notes --title "Jot Library ${GITHUB_REF_NAME#v}"
+        run: |
+          archive="dist/jot-library-${TAG#v}.zip"
+          if gh release view "${TAG}" > /dev/null 2>&1; then
+            gh release upload "${TAG}" "${archive}" --clobber
+          else
+            gh release create "${TAG}" "${archive}" --verify-tag --generate-notes --title "Jot Library ${TAG#v}"
+          fi
