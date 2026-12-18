@@ -7,6 +7,7 @@ if (! defined('WP_UNINSTALL_PLUGIN')) {
 }
 
 wp_clear_scheduled_hook('jot_library_enrich_imported_entries');
+wp_clear_scheduled_hook('jot_library_migrate_preview_images');
 
 $settings = (array) get_option('jot_library_settings', array());
 if (empty($settings['delete_on_uninstall'])) {
@@ -26,7 +27,7 @@ foreach ($posts as $post_id) {
 	wp_delete_post((int) $post_id, true);
 }
 
-// Preview images the plugin downloaded; media chosen by editors carries no marker and is kept.
+// Preview images older versions downloaded; media chosen by editors carries no marker and is kept.
 $preview_images = get_posts(
 	array(
 		'post_type' => 'attachment',
@@ -54,6 +55,7 @@ if (is_array($terms)) {
 
 delete_option('jot_library_settings');
 delete_option('jot_library_feed_rewrite');
+delete_option('jot_library_preview_migration');
 delete_option('jot_library_entry_creation_lock');
 delete_option('jot_library_metadata_enrichment_queue');
 delete_option('jot_library_metadata_enrichment_queue_lock');

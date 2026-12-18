@@ -189,7 +189,29 @@
 		button.textContent = expanded ? button.dataset.jotLess : button.dataset.jotMore;
 	}
 
+	// Preview images load from their source sites. A missing or blocked one is removed,
+	// which uncovers the glyph card underneath. Capture catches images in later batches too.
+	function dropImage(image) {
+		if (image instanceof HTMLImageElement && image.classList.contains("jot-library__image") && image.closest(".jot-library__print--remote")) {
+			image.remove();
+		}
+	}
+
+	document.addEventListener(
+		"error",
+		function (event) {
+			dropImage(event.target);
+		},
+		true
+	);
+
 	function init() {
+		document.querySelectorAll(".jot-library__print--remote .jot-library__image").forEach(function (image) {
+			// Failures that happened before this script ran.
+			if (image.complete && 0 === image.naturalWidth) {
+				dropImage(image);
+			}
+		});
 		document.querySelectorAll("[data-jot-topics-toggle]").forEach(function (button) {
 			button.closest("li").hidden = false;
 			setTopicsExpanded(button, false);

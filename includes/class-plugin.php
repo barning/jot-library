@@ -21,6 +21,7 @@ final class Plugin {
 		add_filter('the_content', array(Library_Block::class, 'append_entry_details'));
 		add_action('after_setup_theme', array(Preview_Image::class, 'ensure_theme_support'), 100);
 		add_action('before_delete_post', array(Preview_Image::class, 'delete_for_entry'));
+		add_action('init', array(Preview_Image::class, 'register_migration'), 20);
 		add_action('wp_enqueue_scripts', array(self::class, 'enqueue_entry_style'));
 
 		if (is_admin()) {
@@ -50,6 +51,7 @@ final class Plugin {
 
 	public static function deactivate(): void {
 		Metadata_Enricher::clear_schedule();
+		Preview_Image::clear_schedule();
 		Feed::forget_rewrites();
 		flush_rewrite_rules();
 	}

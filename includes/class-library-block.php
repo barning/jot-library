@@ -209,16 +209,23 @@ final class Library_Block {
 	}
 
 	/**
-	 * Featured image (copied from the page's og:image) framed like a print pinned into a
-	 * notebook, with the code stamped on its corner as the copy control. Entries without
-	 * an image get an index card with their glyph.
+	 * Preview image framed like a print pinned into a notebook, with the code stamped on
+	 * its corner as the copy control. Entries without an image get an index card with
+	 * their glyph.
 	 */
 	private static function media(int $post_id, string $code, string $url): string {
 		$print = '';
-		$thumbnail_id = (int) get_post_thumbnail_id($post_id);
-		if ($thumbnail_id > 0) {
+		$preview = Preview_Image::for_entry($post_id);
+		if (null !== $preview && 0 === $preview['attachment_id']) {
+			// Loaded from the source site without a referrer. The glyph card sits underneath,
+			// so a missing or blocked image still leaves a finished card (view.js removes it).
+			$print = '<a class="jot-library__print jot-library__print--card jot-library__print--remote" href="' . esc_url($url) . '" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">'
+				. Glyph::svg($code)
+				. '<img class="jot-library__image" src="' . esc_url($preview['url']) . '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+				. '</a>';
+		} elseif (null !== $preview) {
 			$image = wp_get_attachment_image(
-				$thumbnail_id,
+				$preview['attachment_id'],
 				'medium_large',
 				false,
 				array(
