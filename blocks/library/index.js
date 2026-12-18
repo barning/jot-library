@@ -22,6 +22,8 @@
 							min: 1,
 							max: 48,
 							value: attributes.postsPerPage,
+							allowReset: true,
+							help: __("Leave empty to use the number from Jot Library settings.", "jot-library"),
 							onChange: (value) => setAttributes({ postsPerPage: value }),
 						}),
 						el(ToggleControl, {

@@ -117,6 +117,7 @@ final class Entry_Service {
 	}
 
 	/**
+	 * @param array<string,mixed> $data Extra entry fields, such as title, description, notes and tags.
 	 * @return array{id:int,code:string,created:bool}|WP_Error
 	 */
 	public function import(string $code, string $url, string $saved_at, string $status = 'draft', array $data = array()): array|WP_Error {

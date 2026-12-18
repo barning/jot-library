@@ -178,7 +178,7 @@ final class Library_Block {
 
 		$meta = '<time class="jot-library__saved" datetime="' . esc_attr((string) get_the_date('c', $post_id)) . '">'
 			/* translators: %s: date the entry was saved. */
-			. esc_html(sprintf(__('Saved %s', 'jot-library'), (string) get_the_date('j M Y', $post_id))) . '</time>';
+			. esc_html(sprintf(__('Saved %s', 'jot-library'), (string) get_the_date('', $post_id))) . '</time>';
 		$terms = get_the_terms($post_id, Post_Type::TAXONOMY);
 		if (is_array($terms)) {
 			$meta .= '<ul class="jot-library__topics" aria-label="' . esc_attr__('Topics', 'jot-library') . '">';

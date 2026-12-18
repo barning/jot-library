@@ -111,6 +111,7 @@
 				return !item.id || !document.getElementById(item.id);
 			});
 			added.forEach(function (item) {
+				item.setAttribute("data-jot-new", "");
 				list.appendChild(document.adoptNode(item));
 			});
 

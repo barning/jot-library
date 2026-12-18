@@ -2,20 +2,28 @@
 Contributors: barning
 Tags: bookmarks, library, links, block
 Requires at least: 7.0
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.8.0
+Stable tag: 0.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A lightweight, code-first public library for curated links and handwritten notebook references.
+Save links with short codes you can write in a paper notebook, and show them on your site as a public library.
 
 == Description ==
 
-Jot Library adds a WordPress-native library entry type, authenticated browser and iOS Shortcut capture, five-character references, published-only short redirects, dynamic library and date-range blocks, procedural SVG glyphs, CSV transfers, and background metadata and topic enrichment.
+Jot Library gives each link you save a five-character code, short enough to write in a paper notebook beside your notes. Once you publish the entry, your site address plus `/j/CODE` takes you back to the page.
 
-It keeps entries in posts, post meta, and a topic taxonomy. Draft and private entries stay out of the public block and short-link resolver. The plugin introduces no analytics, cookies, trackers, anonymous write endpoint, or JavaScript application. Preview images are loaded by visitors' browsers directly from the source sites.
+You save links from the WordPress admin, a browser bookmarklet or an iOS Shortcut. Each link becomes a library entry with a title, a short description, your notes and topics. Jot Library can fetch a missing title and description in the background and suggest topics from the page's own keywords.
 
-See README.md for installation, security, privacy, and testing details.
+Two blocks show your library to visitors:
+
+* **Jot Library** lays out published entries as a pinboard with search, topic filters and an RSS feed.
+* **Saved Links by Date** lists the links you saved between two dates, for a weekly or monthly digest post.
+
+Entries live in WordPress posts, post meta and a topic taxonomy. Draft and private entries stay out of the blocks, the feed and the short links. The plugin adds no analytics, cookies or trackers, and saving a link requires a logged-in account. Visitors' browsers load preview images straight from the source sites.
+
+CSV import and export move a library between sites. README.md covers installation, security, privacy and testing.
 
 == Installation ==
 
@@ -37,6 +45,14 @@ No. Deactivation preserves all data. Uninstall also preserves data unless an adm
 Yes. Send an authenticated JSON POST to `/wp-json/jot-library/v1/entries` using a dedicated WordPress Application Password. The endpoint requires permission to create Jot entries, always saves drafts, and queues missing metadata and topic suggestions by default. See README.md for REST API details.
 
 == Changelog ==
+
+= 0.8.1 =
+
+* The Entries per page setting now applies to Jot Library blocks that don't set their own number. Before, the block always used 12.
+* Saved Links by Date shows at most 100 entries and says so when a date range holds more. The `jot_library_saved_links_limit` filter changes the limit.
+* Only entries added by Load more animate in. The first page appears without motion.
+* Topic chips on cards stay at least 24px tall, whatever line height the theme sets.
+* Cards show the saved date in the site's date format.
 
 = 0.8.0 =
 

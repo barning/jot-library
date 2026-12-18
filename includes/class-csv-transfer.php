@@ -87,12 +87,8 @@ final class Csv_Transfer {
 					continue;
 				}
 				$values = array_pad($values, count($header), '');
+				// Padded and sliced to the header's length, so the combine can't fail.
 				$row = array_combine($header, array_slice($values, 0, count($header)));
-				if (! is_array($row)) {
-					++$result['invalid'];
-					$this->message($result['messages'], sprintf(__('Row %d: the columns could not be read.', 'jot-library'), $row_number));
-					continue;
-				}
 
 				$code = Code::normalize((string) ($row['code'] ?? ''));
 				$url = trim((string) ($row['url'] ?? ''));

@@ -7,6 +7,7 @@ use JotLibrary\Glyph;
 use JotLibrary\Metadata_Fetcher;
 use JotLibrary\Metadata_Enricher;
 use JotLibrary\Post_Type;
+use JotLibrary\Settings;
 use JotLibrary\Topic_Suggester;
 
 if (! defined('ABSPATH')) {
@@ -267,6 +268,13 @@ $tests['dynamic block exposes published content with clear destinations'] = stat
 	$pagination_match = array();
 	jot_check(1 === preg_match('/href="([^"]*jot_page=2[^"]*)"/', $paged_html, $pagination_match), 'pagination includes a second library page');
 	jot_check(! str_contains(html_entity_decode($pagination_match[1]), '93.184.216.'), 'pagination does not inherit an entry destination');
+
+	// A block without its own page size follows the plugin setting.
+	update_option(Settings::OPTION, array('entries_per_page' => 1, 'delete_on_uninstall' => false));
+	$setting_html = do_blocks('<!-- wp:jot/library {"showSearch":true} /-->');
+	delete_option(Settings::OPTION);
+	jot_check(str_contains($setting_html, 'jot_page=2'), 'block without postsPerPage uses the entries-per-page setting');
+	jot_check(! str_contains(do_blocks('<!-- wp:jot/library {"showSearch":true} /-->'), 'jot_page=2'), 'block falls back to the default page size when the setting is unset');
 };
 
 $tests['saved-links block renders an inclusive published date range newest first'] = static function () use ($service): void {
@@ -312,6 +320,14 @@ $tests['saved-links block renders an inclusive published date range newest first
 	jot_check(str_contains($html, '<time datetime="2025-03-31">'), 'saved date uses semantic time markup');
 	jot_check(str_contains($html, 'Older notes.'), 'notes render when present');
 	jot_check(str_contains($html, 'Newer description.'), 'description is the fallback when notes are absent');
+	jot_check(! str_contains($html, 'jot-saved-links__limit'), 'a range under the limit shows no limit note');
+
+	$limit = static fn (): int => 1;
+	add_filter('jot_library_saved_links_limit', $limit);
+	$limited = do_blocks('<!-- wp:jot/saved-links {"fromDate":"2025-02-01","toDate":"2025-03-31"} /-->');
+	remove_filter('jot_library_saved_links_limit', $limit);
+	jot_check(str_contains($limited, 'Last boundary link') && ! str_contains($limited, 'First boundary link'), 'limit keeps only the newest entries');
+	jot_check(str_contains($limited, 'jot-saved-links__limit'), 'a range over the limit says so');
 
 	$missing = do_blocks('<!-- wp:jot/saved-links /-->');
 	jot_check(str_contains($missing, 'Choose a From and To date'), 'unset range gives editing guidance');
