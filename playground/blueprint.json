@@ -1,0 +1,42 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "Jot Library demo",
+		"description": "Installs Jot Library from GitHub with sample entries, a /library page and a saved-links digest.",
+		"author": "barning"
+	},
+	"landingPage": "/library/",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"features": {
+		"networking": true
+	},
+	"login": true,
+	"steps": [
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "git:directory",
+				"url": "https://github.com/barning/jot-library",
+				"ref": "main"
+			},
+			"options": {
+				"activate": true,
+				"targetFolderName": "jot-library"
+			}
+		},
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"blogname": "Jot Library demo",
+				"permalink_structure": "/%postname%/"
+			}
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/wp-load.php'; require WP_PLUGIN_DIR . '/jot-library/playground/demo-content.php';"
+		}
+	]
+}
