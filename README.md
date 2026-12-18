@@ -128,6 +128,31 @@ wp eval-file wp-content/plugins/jot-library/tests/integration.php
 
 The integration suite covers registration, capabilities, generation and deduplication, immutability, Shortcut authentication and responses, public versus nonpublic resolution, anonymous REST restrictions, dynamic rendering, CSV transfers and enrichment, and queue concurrency. The distributable ZIP excludes `tests/`.
 
+### Develop with WordPress Playground
+
+[WordPress Playground](https://playground.wordpress.net/) runs WordPress in WebAssembly, so a disposable test site needs no server, database or WP-CLI install. The Blueprints and the seeding script live in `playground/`; neither is part of the distributable ZIP.
+
+**Try it in the browser.** [Open the Jot Library demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/barning/jot-library/main/playground/blueprint.json). It installs the plugin from the `main` branch, adds sample entries and topics, a `/library` page with the Jot Library block, a post with the Saved Links by Date block, and logs you in as `admin`. Nothing is saved once the tab closes. To try another branch, copy `playground/blueprint.json`, change `ref`, and pass its raw URL as `blueprint-url`.
+
+**Run your working copy locally.** With Node.js 24.18 or newer (what the Playground CLI requires), start a site from the repository root that mounts this checkout as the plugin, so edits show up on reload:
+
+```sh
+npx @wp-playground/cli@latest server --auto-mount --login
+```
+
+Open `http://127.0.0.1:9400/wp-admin/`, activate Jot Library, and save the permalink settings once. The site is reset each time the server restarts.
+
+**Run the integration suite in Playground.** This is what the **Playground tests** workflow runs on every pull request and push to `main`:
+
+```sh
+npx @wp-playground/cli@latest php \
+  --mount=.:/wordpress/wp-content/plugins/jot-library \
+  --blueprint=playground/test-blueprint.json \
+  -- /wordpress/wp-content/plugins/jot-library/tests/playground.php
+```
+
+The command prints one line per test and exits non-zero when any test fails. Add `--wp=7.0` or `--php=8.0` to test the oldest supported versions.
+
 ## Scope
 
 Jot Library is a link library and notebook-reference tool. It does not archive article bodies, generate topics with AI, replace the WordPress theme, provide social accounts, accept anonymous submissions, or add a separate SPA or backend.

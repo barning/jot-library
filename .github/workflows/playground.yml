@@ -1,0 +1,85 @@
+name: Playground tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Unit tests, lint and Blueprints
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.0"
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Run dependency-free tests
+        run: |
+          php tests/run.php
+          find . \( -path './.git' -o -path './dist' -o -path './node_modules' \) -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Validate Blueprints
+        run: |
+          npm install --no-save --no-package-lock @wp-playground/blueprints
+          node --input-type=module -e "
+            import validate from './node_modules/@wp-playground/blueprints/blueprint-schema-validator.js';
+            import fs from 'node:fs';
+            let failed = false;
+            for (const file of ['playground/blueprint.json', 'playground/test-blueprint.json']) {
+              if (!validate(JSON.parse(fs.readFileSync(file, 'utf8')))) {
+                failed = true;
+                console.error(file, JSON.stringify(validate.errors, null, 2));
+              }
+            }
+            process.exit(failed ? 1 : 0);
+          "
+
+  integration:
+    name: Integration suite (WP ${{ matrix.wp }}, PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Oldest supported versions, from the plugin header.
+          - wp: "7.0"
+            php: "8.0"
+          - wp: latest
+            php: "8.4"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Run the integration suite in Playground
+        shell: bash
+        run: |
+          set -o pipefail
+          npx --yes @wp-playground/cli@latest php \
+            --wp=${{ matrix.wp }} \
+            --php=${{ matrix.php }} \
+            --mount=.:/wordpress/wp-content/plugins/jot-library \
+            --blueprint=playground/test-blueprint.json \
+            -- /wordpress/wp-content/plugins/jot-library/tests/playground.php \
+            2>&1 | tee playground-tests.log
+          # Guard against a runner that swallows the PHP exit code.
+          grep -Eq '^[0-9]+ integration tests, 0 failures$' playground-tests.log

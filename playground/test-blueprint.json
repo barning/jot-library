@@ -1,0 +1,20 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "Jot Library integration tests",
+		"description": "Activates the mounted plugin so tests/playground.php can run the integration suite.",
+		"author": "barning"
+	},
+	"steps": [
+		{
+			"step": "activatePlugin",
+			"pluginPath": "jot-library/jot-library.php"
+		},
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"permalink_structure": "/%postname%/"
+			}
+		}
+	]
+}

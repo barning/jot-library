@@ -2,3 +2,6 @@
 
 # Reproducible release artifacts
 /dist/
+
+# Installed only to validate Blueprints
+/node_modules/
