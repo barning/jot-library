@@ -73,8 +73,7 @@ foreach ($jot_demo_entries as $jot_entry) {
 	$jot_entry['saved_at'] = gmdate('Y-m-d H:i:s', time() - $jot_entry['days_ago'] * DAY_IN_SECONDS);
 	$jot_result = $jot_service->create_or_find($jot_entry);
 	if (is_wp_error($jot_result)) {
-		fwrite(STDERR, 'Could not create demo entry ' . $jot_entry['url'] . ': ' . $jot_result->get_error_message() . "\n");
-		exit(1);
+		throw new RuntimeException('Could not create demo entry ' . $jot_entry['url'] . ': ' . $jot_result->get_error_message());
 	}
 }
 

@@ -36,7 +36,7 @@
 		},
 		{
 			"step": "runPHP",
-			"code": "<?php require '/wordpress/wp-load.php'; require WP_PLUGIN_DIR . '/jot-library/playground/demo-content.php';"
+			"code": "<?php\n// Playground has no DNS: install a must-use helper so links can be saved, then seed the demo.\n@mkdir('/wordpress/wp-content/mu-plugins', 0777, true);\ncopy('/wordpress/wp-content/plugins/jot-library/playground/mu-plugin.php', '/wordpress/wp-content/mu-plugins/jot-library-playground.php');\nrequire '/wordpress/wp-load.php';\nrequire WP_PLUGIN_DIR . '/jot-library/playground/demo-content.php';\n"
 		}
 	]
 }
