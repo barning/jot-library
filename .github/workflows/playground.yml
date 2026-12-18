@@ -83,3 +83,26 @@ jobs:
             2>&1 | tee playground-tests.log
           # Guard against a runner that swallows the PHP exit code.
           grep -Eq '^[0-9]+ integration tests, 0 failures$' playground-tests.log
+
+  demo:
+    name: Demo Blueprint content
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Seed the demo content in Playground
+        shell: bash
+        run: |
+          set -o pipefail
+          npx --yes @wp-playground/cli@latest php \
+            --mount=.:/wordpress/wp-content/plugins/jot-library \
+            --blueprint=playground/test-blueprint.json \
+            -- /wordpress/wp-content/plugins/jot-library/playground/check-demo.php \
+            2>&1 | tee playground-demo.log
+          grep -q '^Demo content seeded:' playground-demo.log

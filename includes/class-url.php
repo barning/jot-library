@@ -98,7 +98,8 @@ final class URL {
 			return array($host);
 		}
 
-		$records = dns_get_record($host, DNS_A | DNS_AAAA);
+		// Some runtimes, such as WordPress Playground, build PHP without DNS functions.
+		$records = function_exists('dns_get_record') ? dns_get_record($host, DNS_A | DNS_AAAA) : false;
 		$addresses = array();
 		if (is_array($records)) {
 			foreach ($records as $record) {
