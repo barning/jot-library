@@ -88,7 +88,7 @@ final class Feed {
 		$topic = self::requested_topic();
 		$term = '' !== $topic ? get_term_by('slug', $topic, Post_Type::TAXONOMY) : false;
 		$title = self::title($term instanceof WP_Term ? $term->name : '');
-		$updated = get_lastpostmodified('GMT', Post_Type::TYPE);
+		$updated = get_lastpostmodified('gmt', Post_Type::TYPE);
 		$build_date = is_string($updated) && '' !== $updated ? mysql2date('D, d M Y H:i:s +0000', $updated, false) : gmdate('D, d M Y H:i:s +0000');
 		if ($wp_query instanceof WP_Query) {
 			update_post_thumbnail_cache($wp_query);

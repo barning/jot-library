@@ -12,7 +12,7 @@ Build the installable archive from the repository root:
 bin/build-wordpress-plugin.sh
 ```
 
-Upload `dist/jot-library-0.8.0.zip` through **Plugins → Add New → Upload Plugin**. For development, this repository can also be mounted or copied to `wp-content/plugins/jot-library`. Activate **Jot Library**, then save the site's permalink settings once if the host has unusual rewrite configuration. Activation registers and flushes the `/j/{CODE}` rewrite; it does not flush on ordinary requests.
+Upload `dist/jot-library-0.8.1.zip` through **Plugins → Add New → Upload Plugin**. For development, this repository can also be mounted or copied to `wp-content/plugins/jot-library`. Activate **Jot Library**, then save the site's permalink settings once if the host has unusual rewrite configuration. Activation registers and flushes the `/j/{CODE}` rewrite; it does not flush on ordinary requests.
 
 Activation grants the custom entry capabilities to the Administrator and Editor roles. Deactivation preserves every entry, topic, option, and capability. Uninstall also keeps the library by default. To opt into permanent cleanup, enable **Jot Library → Settings → Permanently delete…** before uninstalling. Cleanup also removes any preview images that versions 0.6.0–0.7.0 downloaded and that are still left; media an editor added by hand is kept.
 
@@ -27,7 +27,7 @@ The block is dynamic: WordPress queries only published `jot_entry` posts. Search
 
 The library is a pinboard. Each entry is a slightly tilted print of its preview image, with the title, source, curator note (or the publisher's description when there is no note) and a meta row below. The meta row holds the saved date and topic links. The entry's code is stamped on the print's corner, and pressing the stamp copies the complete short URL. Hovering or focusing an entry straightens the print and restores full colour. Entries without a preview image show their code glyph on an index card. The block defaults to wide alignment. Narrow containers switch to a single column with a smaller print beside the title.
 
-Search is a single field, and topics appear as linked chips, most-used first. The six most-used topics show by default, and the rest fold behind a "+N more" chip; the active topic always stays visible. Without JavaScript every chip is shown. The pinboard lazy-loads the next batch as the reader nears its end, without moving keyboard focus, and announces the new entries to screen readers. These requests render only the new batch. After three automatic batches it waits for a click, so the page footer stays reachable. A **Load more** link stays below the pinboard as a fallback and shows progress while loading. Without JavaScript it opens a page showing every entry up to that batch, so the URL can be reloaded or shared. The block setting "Entries per load" controls the batch size, and at most 240 entries are rendered in one request. Colours and typography come from the active theme: the frame, stamp and active chip use its base and contrast colours, and the tape and note rule use its first accent colour.
+Search is a single field, and topics appear as linked chips, most-used first. The six most-used topics show by default, and the rest fold behind a "+N more" chip; the active topic always stays visible. Without JavaScript every chip is shown. The pinboard lazy-loads the next batch as the reader nears its end, without moving keyboard focus, and announces the new entries to screen readers. These requests render only the new batch. After three automatic batches it waits for a click, so the page footer stays reachable. A **Load more** link stays below the pinboard as a fallback and shows progress while loading. Without JavaScript it opens a page showing every entry up to that batch, so the URL can be reloaded or shared. The block setting "Entries per load" controls the batch size. Leave it empty and the block uses **Jot Library → Settings → Entries per page** instead. At most 240 entries are rendered in one request. Colours and typography come from the active theme: the frame, stamp and active chip use its base and contrast colours, and the tape and note rule use its first accent colour.
 
 ## Subscribe with RSS
 
@@ -39,13 +39,13 @@ Pages with the Jot Library block and individual entry pages announce the feed in
 
 ## Add a saved-links digest to a post
 
-Insert the **Saved Links by Date** block in any post or page, then choose inclusive **From** and **To** dates in the block sidebar. Dates use the WordPress site timezone. The dynamic block displays every published entry saved in that range, newest first, with its linked title, source, saved date, and notes or description. Draft and private entries never appear.
+Insert the **Saved Links by Date** block in any post or page, then choose inclusive **From** and **To** dates in the block sidebar. Dates use the WordPress site timezone. The dynamic block displays the published entries saved in that range, newest first, with their linked title, source, saved date, and notes or description. Draft and private entries never appear. It shows at most 100 entries; when the range holds more, a note below the list says so and suggests a shorter range. Developers can change the limit with the `jot_library_saved_links_limit` filter.
 
 The date range remains stored as block attributes while the results are queried when the post is viewed. Newly published entries that belong to the selected range therefore appear automatically without editing the post again.
 
 ## Add and curate entries
 
-Use **Jot Library → Save URL**. The form accepts a public HTTP or HTTPS URL, title, short description, topics, personal notes, and WordPress visibility. Saving is an authenticated, nonce-protected POST. The bookmarklet only prefills this form; the authenticated Shortcut API below can save a shared URL directly.
+Use **Jot Library → Add library entry**. The form accepts a public HTTP or HTTPS URL, title, short description, topics, personal notes, and WordPress visibility. Saving is an authenticated, nonce-protected POST. The bookmarklet only prefills this form; the authenticated Shortcut API below can save a shared URL directly.
 
 Metadata fetching is optional. When it finds an `og:image` (or `twitter:image`), only the image's address is stored with the entry; nothing is downloaded into the Media Library. Visitors' browsers load the image directly from the source site, without sending a referrer. Only public HTTP or HTTPS addresses are kept. Editors can change or clear the address in the entry's **Jot details** box, and a featured image they set by hand takes precedence. If an image is missing or blocked, the card shows the entry's glyph instead.
 
@@ -152,6 +152,20 @@ npx @wp-playground/cli@latest php \
 ```
 
 The command prints one line per test and exits non-zero when any test fails. Add `--wp=7.0` or `--php=8.0` to test the oldest supported versions.
+
+### Static analysis
+
+The **Static analysis** workflow runs two checks on every pull request and push to `main`:
+
+- **PHPStan** at level 6 with the WordPress stubs, configured in `phpstan.neon.dist`. To run it locally, install it outside the plugin's runtime code and analyse from the repository root:
+
+  ```sh
+  composer require --dev phpstan/phpstan szepeviktor/phpstan-wordpress
+  vendor/bin/phpstan analyse
+  ```
+
+  Git ignores the `vendor/`, `composer.json` and `composer.lock` this creates, so the plugin itself keeps no Composer dependency.
+- **[Plugin Check](https://wordpress.org/plugins/plugin-check/)**, the WordPress.org directory checker, runs against the built ZIP, so it sees only the files that ship.
 
 ## Scope
 

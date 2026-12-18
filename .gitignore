@@ -5,3 +5,8 @@
 
 # Installed only to validate Blueprints
 /node_modules/
+
+# Installed only for PHPStan
+/vendor/
+/composer.json
+/composer.lock

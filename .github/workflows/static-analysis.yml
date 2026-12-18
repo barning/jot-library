@@ -1,0 +1,52 @@
+name: Static analysis
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+          tools: composer
+
+      # Installed only for this job, so the plugin keeps no Composer dependency.
+      - name: Install PHPStan and the WordPress stubs
+        run: composer require --dev --no-interaction --no-progress phpstan/phpstan szepeviktor/phpstan-wordpress
+
+      - name: Run PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+  plugin-check:
+    name: Plugin Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Check the files that ship, not the repository's tests and tooling.
+      - name: Build the plugin
+        run: |
+          bin/build-wordpress-plugin.sh
+          mkdir -p dist/check
+          unzip -q dist/jot-library-*.zip -d dist/check
+
+      - name: Run Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: dist/check/jot-library
+          slug: jot-library

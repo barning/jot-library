@@ -1,0 +1,17 @@
+# Static analysis for the plugin's PHP. CI installs PHPStan and the WordPress
+# stubs on the fly, so the plugin itself stays free of Composer dependencies.
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 6
+	paths:
+		- jot-library.php
+		- uninstall.php
+		- includes
+		- blocks
+	bootstrapFiles:
+		- tests/phpstan-bootstrap.php
+	# WordPress hands plugins values that don't always match their documented types,
+	# so runtime guards against them are kept rather than reported as redundant.
+	treatPhpDocTypesAsCertain: false

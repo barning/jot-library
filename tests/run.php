@@ -6,6 +6,11 @@ function __(string $message, string $domain = 'default'): string {
 	return $message;
 }
 
+/** Same result as core's wp_parse_url() for the absolute URLs these tests use. */
+function wp_parse_url(string $url, int $component = -1): mixed {
+	return parse_url($url, $component);
+}
+
 require dirname(__DIR__) . '/includes/class-code.php';
 require dirname(__DIR__) . '/includes/class-url.php';
 require dirname(__DIR__) . '/includes/class-glyph.php';

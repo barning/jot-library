@@ -45,7 +45,7 @@ final class Metadata_Fetcher {
 		$xpath = new DOMXPath($document);
 		$title = $this->first_meta($xpath, array('property' => 'og:title', 'name' => 'twitter:title'));
 		if ('' === $title) {
-			$title = trim((string) ($xpath->query('//title')->item(0)?->textContent ?? ''));
+			$title = trim((string) ($xpath->query('//title')->item(0)->textContent ?? ''));
 		}
 		$description = $this->first_meta($xpath, array('property' => 'og:description', 'name' => 'description', 'name_fallback' => 'twitter:description'));
 		$image = $this->first_meta($xpath, array('property' => 'og:image:secure_url', 'property_fallback' => 'og:image', 'name' => 'twitter:image', 'name_fallback' => 'twitter:image:src'));
