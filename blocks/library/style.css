@@ -344,6 +344,12 @@
 	color: var(--jot-muted);
 }
 
+/* Source-site images cover the glyph card; if one fails, view.js removes it and the card shows. */
+.jot-library .jot-library__print--remote .jot-library__image {
+	position: absolute;
+	inset: 0;
+}
+
 /* The code stamp is the copy control. */
 .jot-library__copy {
 	position: absolute;

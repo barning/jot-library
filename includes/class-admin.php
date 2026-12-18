@@ -232,7 +232,7 @@ final class Admin {
 		}
 
 		if ($result['created'] && '' !== $image) {
-			Preview_Image::attach((int) $result['id'], $image);
+			Preview_Image::remember((int) $result['id'], $image);
 		}
 
 		wp_safe_redirect(add_query_arg(array('saved' => $result['id'], 'created' => $result['created'] ? '1' : '0', 'suggested' => $result['created'] ? $suggested : 0), $target));
@@ -309,6 +309,10 @@ final class Admin {
 		echo '<div class="jot-library-admin__identity">' . Glyph::svg($code) . '<div><p class="jot-library-admin__code">' . esc_html($code) . '</p>';
 		echo '<p><a href="' . esc_url(home_url('/j/' . rawurlencode($code))) . '">' . esc_html(home_url('/j/' . $code)) . '</a></p></div></div>';
 		echo '<p><strong>' . esc_html__('Original URL', 'jot-library') . '</strong><br><a href="' . esc_url($url) . '" rel="noopener noreferrer">' . esc_html($url) . '</a></p>';
+		$image_url = (string) get_post_meta($post->ID, Preview_Image::META_URL, true);
+		echo '<p><label for="jot_image_url"><strong>' . esc_html__('Preview image URL', 'jot-library') . '</strong></label><br>';
+		echo '<input class="large-text" type="url" id="jot_image_url" name="jot_image_url" value="' . esc_attr($image_url) . '" placeholder="https://"></p>';
+		echo '<p class="description">' . esc_html__('Visitors\' browsers load this image directly from its site. Leave it empty to show the glyph. A featured image takes precedence.', 'jot-library') . '</p>';
 		echo '<p><label for="jot_description"><strong>' . esc_html__('Description', 'jot-library') . '</strong></label><br>';
 		echo '<textarea class="large-text" rows="3" id="jot_description" name="jot_description" maxlength="500">' . esc_textarea($post->post_excerpt) . '</textarea></p>';
 		echo '<p class="description">' . esc_html__('The code and original URL stay fixed so written references remain stable.', 'jot-library') . '</p>';
@@ -323,6 +327,10 @@ final class Admin {
 		}
 
 		$excerpt = isset($_POST['jot_description']) ? sanitize_textarea_field(wp_unslash((string) $_POST['jot_description'])) : '';
+		if (isset($_POST['jot_image_url'])) {
+			// An invalid or private address keeps the previous value.
+			Preview_Image::store($post_id, esc_url_raw(wp_unslash((string) $_POST['jot_image_url']), array('http', 'https')));
+		}
 		self::$saving_meta = true;
 		wp_update_post(array('ID' => $post_id, 'post_excerpt' => $excerpt));
 		self::$saving_meta = false;

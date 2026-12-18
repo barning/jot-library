@@ -135,9 +135,10 @@ final class Feed {
 		$link = '' !== $url ? $url : (string) get_permalink($post_id);
 
 		$html = '';
-		$image = self::image($post_id);
+		$image = Preview_Image::for_entry($post_id);
 		if (null !== $image) {
-			$html .= '<p><img src="' . esc_url($image['url']) . '" width="' . (int) $image['width'] . '" height="' . (int) $image['height'] . '" alt=""></p>';
+			$size = $image['width'] > 0 ? ' width="' . $image['width'] . '" height="' . $image['height'] . '"' : '';
+			$html .= '<p><img src="' . esc_url($image['url']) . '"' . $size . ' alt=""></p>';
 		}
 		if ('' !== $notes) {
 			$html .= wpautop(wp_kses_post($notes));
@@ -159,7 +160,7 @@ final class Feed {
 			}
 		}
 		$media = null !== $image
-			? "\t\t" . '<media:content url="' . esc_url($image['url']) . '" medium="image" type="' . esc_attr($image['type']) . '" width="' . (int) $image['width'] . '" height="' . (int) $image['height'] . '" />' . "\n"
+			? "\t\t" . '<media:content url="' . esc_url($image['url']) . '" medium="image"' . ($image['width'] > 0 ? ' width="' . $image['width'] . '" height="' . $image['height'] . '"' : '') . ' />' . "\n"
 			: '';
 
 		return "\t<item>\n"
@@ -172,24 +173,6 @@ final class Feed {
 			. "\t\t<content:encoded><![CDATA[" . str_replace(']]>', ']]]]><![CDATA[>', $html) . "]]></content:encoded>\n"
 			. $media
 			. "\t</item>\n";
-	}
-
-	/** @return array{url:string,width:int,height:int,type:string}|null */
-	private static function image(int $post_id): ?array {
-		$thumbnail_id = (int) get_post_thumbnail_id($post_id);
-		if ($thumbnail_id <= 0) {
-			return null;
-		}
-		$source = wp_get_attachment_image_src($thumbnail_id, 'medium_large');
-		if (! is_array($source)) {
-			return null;
-		}
-		return array(
-			'url' => (string) $source[0],
-			'width' => (int) $source[1],
-			'height' => (int) $source[2],
-			'type' => (string) get_post_mime_type($thumbnail_id),
-		);
 	}
 
 	/** The oldest published page with the library block, falling back to the home page. */

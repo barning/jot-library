@@ -3,7 +3,7 @@ Contributors: barning
 Tags: bookmarks, library, links, block
 Requires at least: 7.0
 Requires PHP: 8.0
-Stable tag: 0.7.0
+Stable tag: 0.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,7 @@ A lightweight, code-first public library for curated links and handwritten noteb
 
 Jot Library adds a WordPress-native library entry type, authenticated browser and iOS Shortcut capture, five-character references, published-only short redirects, dynamic library and date-range blocks, procedural SVG glyphs, CSV transfers, and background metadata and topic enrichment.
 
-It keeps entries in posts, post meta, and a topic taxonomy. Draft and private entries stay out of the public block and short-link resolver. The plugin introduces no analytics, cookies, trackers, remote assets, anonymous write endpoint, or JavaScript application.
+It keeps entries in posts, post meta, and a topic taxonomy. Draft and private entries stay out of the public block and short-link resolver. The plugin introduces no analytics, cookies, trackers, anonymous write endpoint, or JavaScript application. Preview images are loaded by visitors' browsers directly from the source sites.
 
 See README.md for installation, security, privacy, and testing details.
 
@@ -37,6 +37,12 @@ No. Deactivation preserves all data. Uninstall also preserves data unless an adm
 Yes. Send an authenticated JSON POST to `/wp-json/jot-library/v1/entries` using a dedicated WordPress Application Password. The endpoint requires permission to create Jot entries, always saves drafts, and queues missing metadata and topic suggestions by default. See README.md for REST API details.
 
 == Changelog ==
+
+= 0.8.0 =
+
+* Stop downloading Open Graph images into the Media Library. Only the image address is stored, and visitors' browsers load it from the source site without a referrer. A missing or blocked image falls back to the entry's glyph.
+* Editors can change or clear the preview image address in the Jot details box; a featured image set by hand takes precedence.
+* After updating, a background task replaces images downloaded by 0.6.0–0.7.0 with their source address and removes the downloaded copies from the Media Library.
 
 = 0.7.0 =
 
